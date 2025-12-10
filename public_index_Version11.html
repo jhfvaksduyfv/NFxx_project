@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>NFX — Liquid Morphing UI + Profile</title>
+
+  <!-- Handwritten sketch font -->
+  <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --paper:#fbfaf8;
+      --ink:#111111;
+      --muted:#6b6b6b;
+      --edge:#1a1a1a;
+      --card-bg:#ffffff;
+      --shadow:0 12px 28px rgba(0,0,0,0.06);
+    }
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:"Patrick Hand", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      color:var(--ink);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      background: linear-gradient(180deg, var(--paper) 0%, #f3f3f2 60%);
+    }
+
+    /* --- Liquid background container (behind everything) --- */
+    #liquid-bg { position: fixed; inset: 0; z-index: -2; pointer-events: none; overflow: hidden; mix-blend-mode: multiply; }
+    #liquid-overlay { position: fixed; inset: 0; z-index: -1; background: radial-gradient(1200px 400px at 10% 10%, rgba(0,0,0,0.03), transparent 12%), radial-gradient(900px 600px at 90% 90%, rgba(0,0,0,0.02), transparent 18%); pointer-events: none; }
+
+    .liquid-blob { transform-origin:center; will-change:transform,filter; filter:url(#liquid-distort); opacity:0.95; mix-blend-mode: screen; }
+
+    /* App bar */
+    header.app-bar{
+      position: sticky; top:0; z-index:40; height:64px; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 16px;
+      background: rgba(255,255,255,0.6); backdrop-filter: blur(6px); border-bottom:1px dashed rgba(0,0,0,0.06);
+    }
+    .logo{ display:flex; gap:12px; align-items:center; }
+    .mark{ width:38px; height:38px; border-radius:8px; display:inline-flex; align-items:center; justify-content:center; background:#fff; border:2px solid var(--edge); font-weight:700; }
+    .title{ font-size:18px; font-weight:700; }
+
+    .nav-actions{ display:flex; gap:8px; align-items:center; }
+    .nav-icon{ width:40px;height:40px;border-radius:50%; display:inline-flex;align-items:center;justify-content:center; color:var(--ink); background: linear-gradient(180deg, rgba(255,255,255,0.85), rgba(255,255,255,0.95)); border:1px solid rgba(0,0,0,0.06); box-shadow:0 6px 12px rgba(0,0,0,0.04); cursor:pointer; }
+    .nav-icon svg{ width:20px; height:20px; display:block; }
+
+    /* Layout */
+    #app{ display:none; min-height:100vh; position:relative; z-index:0; }
+    .page{ max-width:1100px; margin:20px auto; display:grid; grid-template-columns: 260px 1fr 300px; gap:18px; padding:0 16px; align-items:start; }
+    .hidden{ display:none; }
+    .card{ background:var(--card-bg); border-radius:12px; padding:14px; border:2px solid var(--edge); box-shadow:var(--shadow); }
+    .btn{ padding:8px 12px; border-radius:8px; border:1px solid rgba(0,0,0,0.06); background:#fff; cursor:pointer; }
+    .feed-list{ display:flex; flex-direction:column; gap:12px; }
+    .camera-frame{ width:100%; height:340px; background:#000; border-radius:8px; overflow:hidden; display:flex; align-items:center; justify-content:center; }
+    .controls{ display:flex; gap:8px; margin-top:8px; flex-wrap:wrap; }
+    .messages-view{ display:flex; gap:12px; align-items:flex-start; }
+
+    /* Profile view styles */
+    .profile-header{ display:flex; gap:16px; align-items:center; margin-bottom:12px; }
+    .profile-avatar{ width:90px; height:90px; border-radius:50%; overflow:hidden; border:2px solid var(--edge); }
+    .profile-grid{ display:grid; grid-template-columns: repeat(3, 1fr); gap:8px; margin-top:12px; }
+
+    /* chat */
+    .user-list{ width:220px; max-height:520px; overflow:auto; padding:8px; background: linear-gradient(180deg,#fff,#fffefb); border-radius:8px; border:1px dashed rgba(0,0,0,0.06); }
+    .user-item{ padding:8px; border-radius:8px; cursor:pointer; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; }
+    .chat-area{ flex:1; border-radius:8px; padding:8px; background: linear-gradient(180deg,#fff,#fffefb); border:1px dashed rgba(0,0,0,0.06); min-height:380px; display:flex; flex-direction:column; }
+    #messageBox{ flex:1; overflow:auto; padding:6px; color:var(--muted); }
+    #typing-area{ display:none; gap:8px; margin-top:8px; align-items:center; }
+    #typing-area input{ flex:1; padding:8px 10px; border-radius:999px; border:1px solid rgba(0,0,0,0.06); }
+
+    @media (max-width:980px){
+      .page{ grid-template-columns:1fr; padding:12px; }
+      .right-column, .sidebar { display:none; }
+      .user-list{ width:100%; }
+      .messages-view{ flex-direction:column; }
+      .profile-grid{ grid-template-columns: repeat(2,1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Liquid background (SVG) -->
+  <div id="liquid-bg" aria-hidden="true">
+    <svg width="100%" height="100%" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="g1" x1="0" x2="1">
+          <stop offset="0%" stop-color="#dfeefe" stop-opacity="0.9"/>
+          <stop offset="100%" stop-color="#f7e6f3" stop-opacity="0.8"/>
+        </linearGradient>
+        <linearGradient id="g2" x1="0" x2="1">
+          <stop offset="0%" stop-color="#f0f4ff" stop-opacity="0.9"/>
+          <stop offset="100%" stop-color="#fff1f8" stop-opacity="0.75"/>
+        </linearGradient>
+        <filter id="liquid-distort">
+          <feTurbulence id="turb" baseFrequency="0.005" numOctaves="2" seed="2" result="noise"/>
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="20" xChannelSelector="R" yChannelSelector="G"/>
+        </filter>
+        <filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="40" result="b"/><feBlend in="SourceGraphic" in2="b" mode="screen"/></filter>
+      </defs>
+
+      <g id="blobs" filter="url(#blur)">
+        <g class="liquid-blob" id="blob1" transform="translate(200 300)">
+          <path fill="url(#g1)" d="M120,-180C152.4,-153.8,171.1,-114.1,188.1,-72.9C205.2,-31.8,220.5,11.9,207.6,44.9C194.7,77.9,153.5,100.1,112,120.3C70.5,140.6,28.7,158.8,-11.7,170.1C-52,181.4,-104,185.9,-139.1,166.7C-174.3,147.4,-192.6,104.4,-205.4,61.4C-218.1,18.3,-225.5,-24.9,-210,-62.8C-194.4,-100.8,-155.9,-133.4,-113.9,-160.6C-71.9,-187.8,-36,-209.6,1.5,-211.9C37.1,-213.9,74.2,-196.1,120,-180Z" />
+        </g>
+
+        <g class="liquid-blob" id="blob2" transform="translate(800 180)">
+          <path fill="url(#g2)" d="M100,-150C130.6,-125.4,153.6,-100.9,168.8,-72.6C183.9,-44.3,191.2,-11.1,181.5,18.3C171.8,47.6,145.1,72.8,117.6,95.9C90.1,119,61.8,140.2,33.1,150.4C4.4,160.7,-24.8,160.1,-50.8,147.3C-76.8,134.4,-99.6,109.3,-123.7,82.4C-147.8,55.5,-173.3,26.8,-178.9,-1.4C-184.6,-29.5,-170.5,-57.3,-150,-86.1C-129.6,-114.8,-102.8,-144.6,-72.8,-168.1C-42.8,-191.6,-21.4,-208.7,3.4,-214.9C28.3,-221.1,56.6,-216.6,100,-150Z" />
+        </g>
+
+        <g class="liquid-blob" id="blob3" transform="translate(1400 420)">
+          <path fill="rgba(240,240,255,0.85)" d="M90,-120C115.7,-100.4,136.9,-80.3,152.6,-57.8C168.4,-35.3,178.7,-10.3,170.7,10.2C162.8,30.6,136.6,45.5,112.1,59.2C87.6,73,64.8,85.5,41.6,95.8C18.3,106,-5.3,114.1,-28.8,111.7C-52.3,109.3,-75.9,96.5,-95.4,77.9C-114.8,59.3,-130.1,34.9,-140.9,6.7C-151.8,-21.6,-158.1,-54.8,-144.6,-76.3C-131.2,-97.8,-97.9,-107.7,-66.4,-120.3C-34.9,-133,-17.5,-148.3,5.6,-156.3C28.7,-164.3,57.4,-165.6,90,-120Z" />
+        </g>
+      </g>
+    </svg>
+  </div>
+
+  <div id="liquid-overlay" aria-hidden="true"></div>
+
+  <!-- App header & UI -->
+  <header class="app-bar" role="banner">
+    <div class="logo"><div class="mark">N</div><div class="title">NFX</div></div>
+    <div class="nav-actions" role="navigation">
+      <div class="nav-icon" id="nav-home" title="Home" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 11.5L12 4l9 7.5"/><path d="M5 21V12h14v9"/></svg></div>
+      <div class="nav-icon" id="nav-messages" title="Messages" aria-label="Messages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+      <div class="nav-icon" id="nav-profile" title="My Profile" aria-label="My Profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 21v-2a4 4 0 0 0-3-3.87"/><path d="M4 21v-2a4 4 0 0 1 3-3.87"/><circle cx="12" cy="7" r="4"/></svg></div>
+      <div class="nav-icon" id="nav-camera" title="Camera" aria-label="Camera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3l2-3h8l2 3h3a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></div>
+    </div>
+  </header>
+
+  <main id="app">
+    <div class="page">
+      <!-- Left -->
+      <aside class="sidebar">
+        <div class="card" style="display:flex; gap:12px; align-items:center;">
+          <div class="profile-avatar"><img src="post1.jpg" alt="avatar"></div>
+          <div><div style="font-weight:700">mushaab</div><div style="color:var(--muted)">Just building NFX</div></div>
+        </div>
+
+        <div class="card" style="margin-top:12px;">
+          <div style="font-weight:700; margin-bottom:8px">Upload</div>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <input id="fileImage" type="file" accept="image/*" />
+            <input id="fileVideo" type="file" accept="video/*" />
+            <button class="btn" id="btnUploadImage">Upload Image</button>
+            <button class="btn" id="btnUploadVideo">Upload Video</button>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px;">
+          <button class="btn" id="btnMyProfileSidebar">MY PROFILE</button>
+        </div>
+      </aside>
+
+      <!-- Center -->
+      <section style="min-height:400px;">
+        <!-- HOME -->
+        <div id="home-view">
+          <div class="card" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <strong>Feed</strong>
+            <div><button class="btn" id="btnRefreshFeed">Refresh</button><button class="btn" id="btnOpenCamera">Open Camera</button></div>
+          </div>
+          <div id="feedCard" class="card" style="margin-bottom:12px;"><div id="feed-view" class="feed-list">Loading feed...</div></div>
+          <div id="videosCard" class="card"><div style="font-weight:700; margin-bottom:8px">Videos</div><div id="videos-list">Loading videos...</div></div>
+        </div>
+
+        <!-- CAMERA -->
+        <div id="camera-view" class="hidden">
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center;"><strong>Camera / Capture</strong><div style="color:var(--muted)">Allow camera & microphone when prompted</div></div>
+            <div style="margin-top:12px;">
+              <div class="camera-frame" id="cameraFrame">
+                <video id="cameraVideo" autoplay playsinline muted class="hidden"></video>
+                <img id="capturePreview" class="hidden" alt="preview">
+                <div id="cameraPlaceholder" style="color:#fff; opacity:0.6;">Camera preview will appear here</div>
+              </div>
+              <div class="controls">
+                <button class="btn" id="btnStartCamera">Start Camera</button>
+                <button class="btn" id="btnCapturePhoto">Capture Photo</button>
+                <button class="btn" id="btnStartRecording">Start Recording</button>
+                <button class="btn" id="btnStopRecording" disabled>Stop Recording</button>
+                <button class="btn" id="btnUploadCapture">Upload Captured</button>
+                <button class="btn" id="btnBackHome">Back Home</button>
+              </div>
+              <div style="margin-top:8px;"><label>Caption: <input id="captureCaption" type="text" style="width:60%" placeholder="Add a caption"></label></div>
+              <video id="recordedPreview" class="hidden" controls style="width:100%; margin-top:8px;"></video>
+            </div>
+          </div>
+        </div>
+
+        <!-- MESSAGES -->
+        <div id="messages-view" class="hidden">
+          <div class="card" style="padding:12px;">
+            <div style="font-weight:700; margin-bottom:8px">Messages</div>
+            <div class="messages-view">
+              <div class="user-list" id="user-list"></div>
+              <div class="chat-area" id="chat-area">
+                <div id="messageBox"><p style="margin:0; color:var(--muted)">Select a user to start chat</p></div>
+                <div id="typing-area" style="display:none; margin-top:8px;">
+                  <input id="msgInput" placeholder="Type a message..." aria-label="Type a message"><button class="btn" id="btnSendMessage">Send</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PROFILE -->
+        <div id="profile-view" class="hidden">
+          <div class="card">
+            <div class="profile-header">
+              <div class="profile-avatar"><img id="profile-avatar-img" src="post1.jpg" alt="profile"></div>
+              <div>
+                <div style="font-size:20px; font-weight:700" id="profile-username">mushaab</div>
+                <div style="color:var(--muted); margin-top:6px" id="profile-bio">Just coding, chilling & building NFX</div>
+                <div style="display:flex; gap:16px; margin-top:8px">
+                  <div><strong id="stat-posts">0</strong><div style="font-size:12px;color:var(--muted)">posts</div></div>
+                  <div><strong>120</strong><div style="font-size:12px;color:var(--muted)">followers</div></div>
+                  <div><strong>180</strong><div style="font-size:12px;color:var(--muted)">following</div></div>
+                </div>
+              </div>
+            </div>
+
+            <div style="margin-top:12px; font-weight:700">Gallery</div>
+            <div id="profile-grid" class="profile-grid"></div>
+            <div style="margin-top:12px"><button class="btn" id="btnEditProfile">Edit Profile</button><button class="btn" id="btnBackHomeFromProfile" style="margin-left:8px">Back Home</button></div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- Right -->
+      <aside class="right-column">
+        <div class="card"><div style="font-weight:700; margin-bottom:8px">Activity</div><div id="activity-list" style="color:var(--muted)"></div></div>
+        <div class="card" style="margin-top:12px;"><div style="font-weight:700; margin-bottom:8px">Quick Actions</div><button class="btn" id="btnRefreshAll">Refresh All</button><button class="btn" id="btnMyProfileRight" style="margin-left:8px">MY PROFILE</button></div>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+  /* ---------- Liquid animation ---------- */
+  (function setupLiquid(){
+    const turb = document.getElementById('turb');
+    let t = 0;
+    function animateTurbulence() {
+      const v = 0.005 + 0.004 * Math.sin(t * 0.6) + 0.001 * Math.sin(t * 1.7);
+      if (turb) turb.setAttribute('baseFrequency', v.toFixed(5));
+      t += 0.016;
+      requestAnimationFrame(animateTurbulence);
+    }
+    animateTurbulence();
+    const blobs = [document.getElementById('blob1'), document.getElementById('blob2'), document.getElementById('blob3')].filter(Boolean);
+    const seeds = blobs.map(()=> Math.random() * 1000);
+    function animateBlobs(time){
+      blobs.forEach((g, idx) => {
+        const s = seeds[idx];
+        const dx = Math.sin((time/1000) * (0.3 + idx*0.1) + s) * (60 + idx*20);
+        const dy = Math.cos((time/1000) * (0.25 + idx*0.08) + s*0.7) * (40 + idx*10);
+        const scale = 1 + 0.07 * Math.sin((time/1000) * (0.8 + idx*0.2) + s*0.5);
+        g.style.transform = `translate(${dx}px, ${dy}px) scale(${scale})`;
+      });
+      requestAnimationFrame(animateBlobs);
+    }
+    requestAnimationFrame(animateBlobs);
+    window.addEventListener('mousemove', (e) => {
+      const cx = window.innerWidth / 2; const cy = window.innerHeight / 2;
+      const mx = (e.clientX - cx) / cx; const my = (e.clientY - cy) / cy;
+      blobs.forEach((g, idx) => {
+        const depth = (idx+1) * 8;
+        const tx = mx * depth; const ty = my * depth;
+        g.style.transform += ` translate(${tx}px, ${ty}px)`;
+      });
+    }, { passive: true });
+  })();
+
+  /* ---------- App logic ---------- */
+  async function fetchJson(path, opts) {
+    try { const res = await fetch(path, opts); if (!res.ok) throw new Error('HTTP ' + res.status); return await res.json(); }
+    catch (err) { console.warn('Fetch error', path, err); return null; }
+  }
+
+  // Refs & state
+  const appEl = document.getElementById('app');
+  const homeView = document.getElementById('home-view');
+  const cameraView = document.getElementById('camera-view');
+  const messagesView = document.getElementById('messages-view');
+  const profileView = document.getElementById('profile-view');
+
+  const btnNavHome = document.getElementById('nav-home');
+  const btnNavCamera = document.getElementById('nav-camera');
+  const btnNavMessages = document.getElementById('nav-messages');
+  const btnNavProfile = document.getElementById('nav-profile');
+
+  const feedView = document.getElementById('feed-view');
+  const videosList = document.getElementById('videos-list');
+  const activityList = document.getElementById('activity-list');
+
+  const fileImage = document.getElementById('fileImage');
+  const fileVideo = document.getElementById('fileVideo');
+  const btnUploadImage = document.getElementById('btnUploadImage');
+  const btnUploadVideo = document.getElementById('btnUploadVideo');
+  const btnRefreshFeed = document.getElementById('btnRefreshFeed');
+  const btnRefreshAll = document.getElementById('btnRefreshAll');
+  const btnOpenCamera = document.getElementById('btnOpenCamera');
+
+  const btnStartCamera = document.getElementById('btnStartCamera');
+  const btnCapturePhoto = document.getElementById('btnCapturePhoto');
+  const btnStartRecording = document.getElementById('btnStartRecording');
+  const btnStopRecording = document.getElementById('btnStopRecording');
+  const btnUploadCapture = document.getElementById('btnUploadCapture');
+  const btnBackHome = document.getElementById('btnBackHome');
+  const cameraVideo = document.getElementById('cameraVideo');
+  const cameraPlaceholder = document.getElementById('cameraPlaceholder');
+  const capturePreview = document.getElementById('capturePreview');
+  const recordedPreview = document.getElementById('recordedPreview');
+  const captureCaption = document.getElementById('captureCaption');
+
+  const userListEl = document.getElementById('user-list');
+  const messageBox = document.getElementById('messageBox');
+  const typingArea = document.getElementById('typing-area');
+  const msgInput = document.getElementById('msgInput');
+  const btnSendMessage = document.getElementById('btnSendMessage');
+
+  const btnMyProfileSidebar = document.getElementById('btnMyProfileSidebar');
+  const btnMyProfileRight = document.getElementById('btnMyProfileRight');
+  const btnEditProfile = document.getElementById('btnEditProfile');
+  const btnBackHomeFromProfile = document.getElementById('btnBackHomeFromProfile');
+
+  let localStream = null;
+  let mediaRecorder = null;
+  let recordedChunks = [];
+  let lastCapturedImageBlob = null;
+  let lastRecordedVideoBlob = null;
+  let currentChatUser = null;
+
+  const FALLBACK = {
+    posts: [
+      { username: "mushaab", image: "post1.jpg", caption: "NFX pe pehla post 😎", createdAt: Date.now() - 3600000 },
+      { username: "bro_squad", image: "post2.jpg", caption: "School ke legends 🔥", createdAt: Date.now() - 1200000 }
+    ],
+    videos: [],
+    users: [
+      { name: "Hadi", online: true, lastSeen: "online" },
+      { name: "Ali", online: false, lastSeen: "5 min ago" },
+      { name: "Umair", online: false, lastSeen: "10 min ago" }
+    ],
+    activities: [
+      { text: "ali liked your post", ts: Date.now() - 1000 * 60 * 60 }
+    ]
+  };
+
+  // View switching
+  function showHome(){ cameraView.classList.add('hidden'); messagesView.classList.add('hidden'); profileView.classList.add('hidden'); homeView.classList.remove('hidden'); }
+  function showCamera(){ homeView.classList.add('hidden'); messagesView.classList.add('hidden'); profileView.classList.add('hidden'); cameraView.classList.remove('hidden'); setTimeout(()=>document.getElementById('cameraFrame').scrollIntoView({behavior:'smooth'}),50); }
+  function showMessages(){ homeView.classList.add('hidden'); cameraView.classList.add('hidden'); profileView.classList.add('hidden'); messagesView.classList.remove('hidden'); loadUserList(); clearChat();}
+  function showProfile(){ homeView.classList.add('hidden'); cameraView.classList.add('hidden'); messagesView.classList.add('hidden'); profileView.classList.remove('hidden'); loadProfile(); }
+
+  btnNavHome.addEventListener('click', showHome);
+  btnNavCamera.addEventListener('click', showCamera);
+  btnNavMessages.addEventListener('click', showMessages);
+  btnNavProfile.addEventListener('click', showProfile);
+  btnOpenCamera.addEventListener('click', showCamera);
+  btnBackHome.addEventListener('click', showHome);
+  btnMyProfileSidebar.addEventListener('click', showProfile);
+  btnMyProfileRight.addEventListener('click', showProfile);
+  btnBackHomeFromProfile.addEventListener('click', showHome);
+
+  // Loaders
+  async function loadFeed(){
+    feedView.innerHTML = '<div style="color:var(--muted)">Loading feed...</div>';
+    const json = await fetchJson('/api/posts');
+    const posts = (json && json.posts) ? json.posts : FALLBACK.posts;
+    feedView.innerHTML = '';
+    if(!posts.length) feedView.innerHTML = '<div style="color:var(--muted)">No posts yet</div>';
+    posts.forEach(p=>{
+      const el = document.createElement('div'); el.className='post-card card';
+      const imgSrc = p.image ? `/${p.image}` : (p.image || 'post1.jpg');
+      el.innerHTML = `<div style="display:flex; gap:12px; align-items:center;"><div style="width:44px;height:44px;border-radius:50%;overflow:hidden;border:1px solid rgba(0,0,0,0.06)"><img src="${imgSrc}" style="width:100%;height:100%;object-fit:cover;" alt="avatar"></div><div style="font-weight:700">${p.username}</div><div style="margin-left:auto; color:var(--muted); font-size:12px">${new Date(p.createdAt||Date.now()).toLocaleString()}</div></div>${imgSrc?`<img class="post-img" src="${imgSrc}" alt="post image">`:''}<div style="color:var(--muted); margin-top:8px;">${p.caption||''}</div>`;
+      feedView.appendChild(el);
+    });
+  }
+
+  async function loadVideos(){
+    videosList.innerHTML = '<div style="color:var(--muted)">Loading videos...</div>';
+    const json = await fetchJson('/api/videos');
+    const items = (json && json.videos) ? json.videos : FALLBACK.videos;
+    videosList.innerHTML = '';
+    if(!items.length) videosList.innerHTML = '<div style="color:var(--muted)">No videos yet</div>';
+    items.forEach(v=>{
+      const el = document.createElement('div'); el.className='card list-item'; const src = v.filename ? `/${v.filename}` : '';
+      el.innerHTML = `<div style="font-weight:700">${v.username} <span style="color:var(--muted); font-size:12px">• ${new Date(v.createdAt).toLocaleString()}</span></div>${src?`<video src="${src}" controls style="width:100%; border-radius:8px; margin-top:6px;"></video>`:''}<div style="color:var(--muted); font-size:13px; margin-top:6px;">${v.caption||''}</div>`;
+      videosList.appendChild(el);
+    });
+  }
+
+  async function loadActivity(){
+    const json = await fetchJson('/api/activities');
+    const items = (json && json.activities) ? json.activities : FALLBACK.activities;
+    activityList.innerHTML=''; items.slice(0,10).forEach(it=>{ const d=document.createElement('div'); d.textContent=`${it.text} • ${new Date(it.ts||Date.now()).toLocaleTimeString()}`; activityList.appendChild(d); });
+  }
+
+  // Uploads
+  btnUploadImage.addEventListener('click', async ()=>{
+    const file=fileImage.files[0]; if(!file) return alert('Select an image first.');
+    const form=new FormData(); form.append('image',file); form.append('username','mushaab'); form.append('caption', file.name);
+    const btn=document.getElementById('btnUploadImage'); btn.disabled=true; btn.textContent='Uploading...';
+    try{ const res=await fetch('/api/upload',{method:'POST',body:form}); const json=await res.json(); if(res.ok){ alert('Image uploaded'); await loadFeed(); } else alert('Upload failed: '+(json.error||res.status)); }
+    catch(e){ console.error(e); alert('Upload error'); } finally { btn.disabled=false; btn.textContent='Upload Image'; fileImage.value=''; }
+  });
+
+  btnUploadVideo.addEventListener('click', async ()=>{
+    const file=fileVideo.files[0]; if(!file) return alert('Select a video first.');
+    const form=new FormData(); form.append('video',file); form.append('username','mushaab'); form.append('caption',file.name);
+    const btn=document.getElementById('btnUploadVideo'); btn.disabled=true; btn.textContent='Uploading...';
+    try{ const res=await fetch('/api/upload-video',{method:'POST',body:form}); const json=await res.json(); if(res.ok){ alert('Video uploaded'); await loadVideos(); await loadFeed(); } else alert('Upload failed: '+(json.error||res.status)); }
+    catch(e){ console.error(e); alert('Upload error'); } finally { btn.disabled=false; btn.textContent='Upload Video'; fileVideo.value=''; }
+  });
+
+  // Camera
+  document.getElementById('btnStartCamera').addEventListener('click', async ()=>{
+    if(localStream){ localStream.getTracks().forEach(t=>t.stop()); localStream=null; cameraVideo.classList.add('hidden'); cameraPlaceholder.classList.remove('hidden'); document.getElementById('btnStartCamera').textContent='Start Camera'; return; }
+    try{ const stream = await navigator.mediaDevices.getUserMedia({video:{width:1280,height:720}, audio:true}); localStream=stream; cameraVideo.srcObject=stream; cameraVideo.muted=true; await cameraVideo.play(); cameraVideo.classList.remove('hidden'); cameraPlaceholder.classList.add('hidden'); capturePreview.classList.add('hidden'); recordedPreview.classList.add('hidden'); document.getElementById('btnStartCamera').textContent='Stop Camera'; } catch(err){ console.error('Camera start failed',err); alert('Camera permission denied or not available.'); }
+  });
+
+  document.getElementById('btnCapturePhoto').addEventListener('click', async ()=>{
+    if(!localStream) return alert('Start the camera first.');
+    const track = localStream.getVideoTracks()[0];
+    if(window.ImageCapture){ try{ const ic=new ImageCapture(track); const blob=await ic.takePhoto(); lastCapturedImageBlob=blob; capturePreview.src=URL.createObjectURL(blob); capturePreview.classList.remove('hidden'); cameraVideo.classList.add('hidden'); recordedPreview.classList.add('hidden'); lastRecordedVideoBlob=null; return; } catch(e){ console.warn('ImageCapture failed',e); } }
+    const canvas=document.createElement('canvas'); canvas.width=cameraVideo.videoWidth||1280; canvas.height=cameraVideo.videoHeight||720; const ctx=canvas.getContext('2d'); ctx.drawImage(cameraVideo,0,0,canvas.width,canvas.height); canvas.toBlob(blob=>{ lastCapturedImageBlob=blob; capturePreview.src=URL.createObjectURL(blob); capturePreview.classList.remove('hidden'); cameraVideo.classList.add('hidden'); recordedPreview.classList.add('hidden'); lastRecordedVideoBlob=null; },'image/jpeg',0.92);
+  });
+
+  document.getElementById('btnStartRecording').addEventListener('click', ()=>{
+    if(!localStream) return alert('Start camera first to record.');
+    recordedChunks=[]; try{ mediaRecorder=new MediaRecorder(localStream,{mimeType:'video/webm;codecs=vp9,opus'}); } catch(e){ mediaRecorder=new MediaRecorder(localStream); }
+    mediaRecorder.ondataavailable = e => { if(e.data && e.data.size) recordedChunks.push(e.data); };
+    mediaRecorder.onstop = ()=>{ const blob=new Blob(recordedChunks,{type:recordedChunks[0]?.type||'video/webm'}); lastRecordedVideoBlob=blob; recordedPreview.src=URL.createObjectURL(blob); recordedPreview.classList.remove('hidden'); cameraVideo.classList.add('hidden'); capturePreview.classList.add('hidden'); };
+    mediaRecorder.start(); document.getElementById('btnStartRecording').disabled=true; document.getElementById('btnStopRecording').disabled=false;
+  });
+
+  document.getElementById('btnStopRecording').addEventListener('click', ()=>{ if(mediaRecorder && mediaRecorder.state!=='inactive') mediaRecorder.stop(); document.getElementById('btnStartRecording').disabled=false; document.getElementById('btnStopRecording').disabled=true; });
+
+  document.getElementById('btnUploadCapture').addEventListener('click', async ()=>{
+    const caption = captureCaption.value || '';
+    const btn = document.getElementById('btnUploadCapture'); btn.disabled=true; btn.textContent='Uploading...';
+    try{
+      if(lastCapturedImageBlob){ const form=new FormData(); form.append('image', lastCapturedImageBlob, 'capture.jpg'); form.append('username','mushaab'); form.append('caption', caption || 'Captured photo'); const res = await fetch('/api/upload',{method:'POST', body:form}); const json = await res.json(); if(res.ok){ alert('Photo uploaded'); lastCapturedImageBlob=null; capturePreview.src=''; capturePreview.classList.add('hidden'); cameraVideo.classList.remove('hidden'); await loadFeed(); } else alert('Upload failed: '+(json.error||res.status)); }
+      else if(lastRecordedVideoBlob){ const form=new FormData(); form.append('video', lastRecordedVideoBlob, 'recording.webm'); form.append('username','mushaab'); form.append('caption', caption || 'Recorded video'); const res = await fetch('/api/upload-video',{method:'POST', body:form}); const json = await res.json(); if(res.ok){ alert('Video uploaded'); lastRecordedVideoBlob=null; recordedPreview.src=''; recordedPreview.classList.add('hidden'); cameraVideo.classList.remove('hidden'); await loadVideos(); await loadFeed(); } else alert('Upload failed: '+(json.error||res.status)); }
+      else alert('No captured photo or recorded video to upload.');
+    } catch(err){ console.error(err); alert('Upload error'); } finally { btn.disabled=false; btn.textContent='Upload Captured'; captureCaption.value=''; }
+  });
+
+  // Messages
+  async function loadUserList(){ userListEl.innerHTML = '<div style="color:var(--muted)">Loading users...</div>'; const json=await fetchJson('/api/users'); const users=(json&&json.users)?json.users:FALLBACK.users; userListEl.innerHTML=''; users.forEach(u=>{ const div=document.createElement('div'); div.className='user-item'; div.innerHTML=`<span><strong>${u.name}</strong></span><span style="font-size:12px;color:var(--muted)">${u.online?'🟢':'○'}</span>`; div.addEventListener('click', ()=>openChat(u.name)); userListEl.appendChild(div); }); }
+
+  function clearChat(){ messageBox.innerHTML = '<p style="margin:0;color:var(--muted)">Select a user to start chat</p>'; typingArea.style.display='none'; currentChatUser=null; }
+
+  async function openChat(name){ currentChatUser=name; messageBox.innerHTML = `<div class="bubble" style="background:transparent;border:none;color:var(--muted)">Loading chat with <strong>${name}</strong>...</div>`; typingArea.style.display='flex'; msgInput.focus(); const json=await fetchJson(`/api/messages?user=${encodeURIComponent(name)}`); messageBox.innerHTML=''; const msgs=(json&&json.messages)?json.messages:[]; if(!msgs.length) messageBox.innerHTML=`<div class="bubble">No messages yet with ${name}</div>`; else msgs.forEach(m=>{ const d=document.createElement('div'); d.className=(m.from && m.from!=='me')?'bubble':'bubble me'; d.textContent=(m.from && m.from!=='me')?`${m.from}: ${m.text}`:m.text; messageBox.appendChild(d); }); messageBox.scrollTop=messageBox.scrollHeight; }
+
+  async function sendMessage(){ const text=msgInput.value&&msgInput.value.trim(); if(!text||!currentChatUser) return; const d=document.createElement('div'); d.className='bubble me'; d.textContent=text; messageBox.appendChild(d); messageBox.scrollTop=messageBox.scrollHeight; msgInput.value=''; try{ const res=await fetch('/api/messages',{method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ to: currentChatUser, text, from:'me' })}); if(!res.ok){ const j=await res.json().catch(()=>({})); console.warn('Send failed', res.status, j); } }catch(err){ console.warn('Send failed', err); } }
+  btnSendMessage.addEventListener('click', sendMessage); msgInput.addEventListener('keydown', e=>{ if(e.key==='Enter') sendMessage(); });
+
+  // Profile
+  async function loadProfile(){
+    const json = await fetchJson('/api/posts');
+    const posts = (json && json.posts) ? json.posts : FALLBACK.posts;
+    document.getElementById('profile-username').textContent = 'mushaab';
+    document.getElementById('profile-bio').textContent = 'Just coding, chilling & building NFX';
+    document.getElementById('stat-posts').textContent = posts.length;
+    const grid = document.getElementById('profile-grid');
+    grid.innerHTML = '';
+    posts.forEach(p => {
+      const d = document.createElement('div');
+      d.style.border = '2px dashed rgba(0,0,0,0.06)';
+      d.style.padding = '4px';
+      d.style.borderRadius = '8px';
+      d.innerHTML = `<img src="${p.image ? '/' + p.image : 'post1.jpg'}" alt="post" style="width:100%;height:110px;object-fit:cover;border-radius:6px">`;
+      grid.appendChild(d);
+    });
+  }
+
+  document.getElementById('btnEditProfile').addEventListener('click', ()=> alert('Edit profile not implemented in demo'));
+
+  // Init
+  async function init(){
+    showHome();
+    appEl.style.display='block';
+    await loadFeed();
+    await loadVideos();
+    await loadActivity();
+    await loadUserList();
+    clearChat();
+  }
+  init();
+
+  // Expose helpers
+  window.showProfile = showProfile;
+  </script>
+</body>
+</html>
