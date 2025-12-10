@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NFX Social</title>
+
+    <!-- SOLO LEVELING THEME CSS -->
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: radial-gradient(circle at top, #1a2a45 0, #050814 40%, #02030a 100%);
+            color: #f5f7ff;
+        }
+
+        /* ---------- SPLASH SCREEN (NFX TEXT) ---------- */
+        #splash {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at top, #4f8cff, #050814);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            flex-direction: column;
+            animation: fadeOut 2.2s forwards;
+            animation-delay: 1.5s;
+        }
+
+        #splash h1 {
+            font-size: 52px;
+            letter-spacing: 8px;
+            font-weight: 900;
+            color: #e5f0ff;
+            text-shadow: 0 0 18px #4f8cff;
+            animation: pop 1.2s ease-out;
+        }
+
+        #splash p {
+            margin-top: 10px;
+            opacity: 0.7;
+            font-size: 13px;
+            color: #c5d3ff;
+        }
+
+        @keyframes pop {
+            0%   {transform: scale(0.5); opacity: 0;}
+            60%  {transform: scale(1.05); opacity: 1;}
+            100% {transform: scale(1); opacity: 1;}
+        }
+
+        @keyframes fadeOut {
+            0% {opacity: 1; visibility: visible;}
+            80% {opacity: 0;}
+            100% {opacity: 0; visibility: hidden;}
+        }
+
+        /* ---------- MAIN APP LAYOUT ---------- */
+        #app {
+            display: none; /* JS se show karenge */
+            height: 100vh;
+        }
+
+        .layout {
+            display: flex;
+            height: 100%;
+        }
+
+        /* LEFT SIDEBAR */
+        .sidebar {
+            width: 200px;
+            background: rgba(3, 7, 18, 0.95);
+            border-right: 1px solid #262b3f;
+            padding: 18px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            backdrop-filter: blur(10px);
+        }
+
+        .brand {
+            font-size: 24px;
+            font-weight: 900;
+            letter-spacing: 4px;
+            margin-bottom: 16px;
+            color: #e5f0ff;
+            text-shadow: 0 0 10px #4f8cff;
+        }
+
+        .menu-btn {
+            background: transparent;
+            border: 1px solid transparent;
+            color: #d7e1ff;
+            text-align: left;
+            padding: 8px 10px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.15s all ease;
+        }
+
+        .menu-btn span.icon {
+            width: 26px;
+            height: 26px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle, #4f8cff, #1b2140);
+            box-shadow: 0 0 10px rgba(79, 140, 255, 0.6);
+        }
+
+        .menu-btn:hover {
+            background: linear-gradient(90deg, #111827, #020617);
+            border-color: #293755;
+        }
+
+        .menu-btn.active {
+            background: linear-gradient(135deg, #4f8cff33, #a855f733);
+            border-color: #4f8cff;
+            box-shadow: 0 0 14px rgba(79, 140, 255, 0.7);
+        }
+
+        .activity-box {
+            margin-top: 14px;
+            padding-top: 10px;
+            border-top: 1px solid #262b3f;
+        }
+
+        .activity-box h4 {
+            font-size: 13px;
+            margin-bottom: 6px;
+            color: #9ca3d8;
+        }
+
+        .activity-item {
+            font-size: 12px;
+            margin-bottom: 4px;
+            color: #7c86b8;
+        }
+
+        /* CENTER (FEED / PROFILE / OTHERS) */
+        .main-area {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            background: radial-gradient(circle at top left, #1f2937, #020617);
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .view {
+            width: 100%;
+            max-width: 650px;
+            padding: 20px 16px 80px;
+        }
+
+        /* GLOBAL BACK BUTTON */
+        #back-btn {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            border: 1px solid #374151;
+            background: radial-gradient(circle at top, #111827, #020617);
+            color: #e5e7eb;
+            cursor: pointer;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 0 10px rgba(15, 23, 42, 0.8);
+        }
+
+        #back-btn span.arrow {
+            font-size: 16px;
+        }
+
+        /* POST CARD (FEED) */
+        .post {
+            background: radial-gradient(circle at top, #111827, #020617);
+            border-radius: 14px;
+            margin-bottom: 18px;
+            border: 1px solid #1f2937;
+            overflow: hidden;
+            box-shadow: 0 18px 40px rgba(15, 23, 42, 0.9);
+        }
+
+        .post-header {
+            display: flex;
+            align-items: center;
+            padding: 10px 12px;
+            gap: 10px;
+        }
+
+        .avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: #111827;
+            overflow: hidden;
+            border: 1px solid #4f8cff;
+        }
+
+        .avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .username {
+            font-size: 14px;
+            font-weight: bold;
+            color: #e5e7ff;
+        }
+
+        .post-img {
+            width: 100%;
+            max-height: 480px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .post-actions {
+            display: flex;
+            gap: 14px;
+            padding: 8px 12px;
+            font-size: 20px;
+            color: #e5e7ff;
+        }
+
+        .post-actions span {
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+        .post-actions span:hover {
+            transform: scale(1.1);
+        }
+
+        .post-caption {
+            padding: 0 12px 12px;
+            font-size: 13px;
+            color: #cbd5f5;
+        }
+
+        .post-caption b {
+            margin-right: 5px;
+            color: #e5e7ff;
+        }
+
+        /* PROFILE SCREEN */
+        .profile-header {
+            padding: 10px 4px 14px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .profile-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 2px solid #4f8cff;
+            box-shadow: 0 0 18px rgba(79, 140, 255, 0.7);
+        }
+
+        .profile-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .profile-name {
+            font-size: 20px;
+            font-weight: bold;
+            color: #e5e7ff;
+        }
+
+        .stats {
+            display: flex;
+            gap: 18px;
+            margin-top: 4px;
+        }
+
+        .stats div {
+            font-size: 12px;
+            text-align: center;
+            color: #9ca3d8;
+        }
+
+        .stats b {
+            display: block;
+            font-size: 14px;
+            color: #e5e7ff;
+        }
+
+        .profile-bio {
+            padding: 0 4px 10px;
+            font-size: 13px;
+            color: #cbd5f5;
+        }
+
+        .profile-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 4px;
+            margin-top: 10px;
+        }
+
+        .grid-item img {
+            width: 100%;
+            height: 120px;
+            object-fit: cover;
+            display: block;
+            border-radius: 6px;
+        }
+
+        /* PROFILE FLOATING BUTTON */
+        .profile-btn {
+            position: fixed;
+            right: 18px;
+            bottom: 18px;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            border: none;
+            background: radial-gradient(circle at top, #4f8cff, #7c3aed);
+            color: #fff;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 20px 40px rgba(15, 23, 42, 0.95);
+        }
+
+        /* STORY VIEW */
+        #story-view .story-box {
+            width: 100%;
+            height: 480px;
+            background: radial-gradient(circle at top, #111827, #020617);
+            border-radius: 16px;
+            border: 1px solid #293755;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #cbd5f5;
+            font-size: 18px;
+            box-shadow: 0 22px 45px rgba(15, 23, 42, 0.95);
+        }
+
+        /* MESSAGES VIEW */
+        #messages-view {
+            display: grid;
+            grid-template-columns: 180px 1fr;
+            gap: 12px;
+        }
+
+        #messages-view h2 {
+            grid-column: 1 / -1;
+            margin-bottom: 6px;
+        }
+
+        #user-list {
+            padding: 10px;
+            border-radius: 12px;
+            background: radial-gradient(circle at top, #020617, #020617);
+            border: 1px solid #1f2937;
+            max-height: 460px;
+            overflow-y: auto;
+        }
+
+        .user-item {
+            padding: 8px 10px;
+            margin-bottom: 6px;
+            border-radius: 10px;
+            background: #020617;
+            cursor: pointer;
+            font-size: 13px;
+            color: #e5e7ff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .user-item span.status {
+            font-size: 11px;
+            color: #9ca3d8;
+        }
+
+        .user-item.active {
+            border: 1px solid #4f8cff;
+            box-shadow: 0 0 12px rgba(79, 140, 255, 0.6);
+        }
+
+        #chat-area {
+            position: relative;
+            border-radius: 16px;
+            border: 1px solid #1f2937;
+            background: radial-gradient(circle at top, #020617, #020617);
+            min-height: 380px;
+            padding-bottom: 60px;
+        }
+
+        #messageBox {
+            padding: 12px;
+            font-size: 14px;
+            color: #cbd5f5;
+            max-height: 360px;
+            overflow-y: auto;
+        }
+
+        #typing-area {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            padding: 10px;
+            background: #020617;
+            display: flex;
+            gap: 8px;
+            border-top: 1px solid #1f2937;
+            border-radius: 0 0 16px 16px;
+        }
+
+        #typing-area input {
+            flex: 1;
+            padding: 10px;
+            border-radius: 999px;
+            border: 1px solid #374151;
+            background: #020617;
+            color: #e5e7ff;
+        }
+
+        #typing-area button {
+            padding: 10px 16px;
+            border-radius: 999px;
+            background: radial-gradient(circle at top, #4f8cff, #7c3aed);
+            border: none;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        /* message bubbles */
+        .bubble {
+            background:#111827;
+            padding:10px;
+            margin:6px 0;
+            border-radius:10px;
+            max-width:70%;
+        }
+        .bubble.me {
+            background:#4f8cff;
+            margin-left:auto;
+            text-align:right;
+        }
+
+        /* CAMERA VIEW */
+        #camera-view .camera-frame {
+            width: 100%;
+            height: 420px;
+            border-radius: 18px;
+            border: 1px solid #4f8cff;
+            box-shadow: 0 0 25px rgba(79, 140, 255, 0.7);
+            overflow: hidden;
+            background: radial-gradient(circle at top, #020617, #020617);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #camera-video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        #camera-controls {
+            margin-top: 12px;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        #camera-controls button {
+            padding: 8px 14px;
+            border-radius: 999px;
+            border: none;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .btn-primary {
+            background: radial-gradient(circle at top, #4f8cff, #7c3aed);
+            color: #f9fafb;
+        }
+
+        .btn-secondary {
+            background: #111827;
+            color: #e5e7eb;
+            border: 1px solid #374151;
+        }
+
+        /* VIDEOS VIEW (TikTok style cards) */
+        #videos-view .video-card {
+            background: radial-gradient(circle at top, #111827, #020617);
+            border-radius: 18px;
+            border: 1px solid #1f2937;
+            margin-bottom: 16px;
+            padding: 12px;
+            box-shadow: 0 18px 40px rgba(15, 23, 42, 0.95);
+        }
+
+        .video-thumb {
+            width: 100%;
+            height: 360px;
+            border-radius: 12px;
+            background-size: cover;
+            background-position: center;
+            margin-bottom: 10px;
+            position: relative;
+        }
+
+        .video-thumb::after {
+            content: "▶";
+            position: absolute;
+            font-size: 40px;
+            color: #e5e7ff;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            text-shadow: 0 0 20px rgba(0,0,0,0.9);
+        }
+
+        .video-meta {
+            font-size: 14px;
+            color: #d1d5f5;
+        }
+
+        .video-meta b {
+            color: #e5e7ff;
+        }
+
+        /* HIDE UTILS */
+        .hidden {
+            display: none;
+        }
+
+        /* RESPONSIVE: MOBILE */
+        @media (max-width: 850px) {
+            #messages-view {
+                grid-template-columns: 1fr;
+            }
+            #typing-area {
+                border-radius: 0 0 16px 16px;
+            }
+        }
+
+        @media (max-width: 700px) {
+            .sidebar {
+                width: 70px;
+                align-items: center;
+            }
+            .brand {
+                font-size: 18px;
+                letter-spacing: 2px;
+            }
+            .menu-btn {
+                font-size: 0;
+                padding: 8px;
+                justify-content: center;
+            }
+            .menu-btn span.icon {
+                margin-right: 0;
+            }
+            .activity-box {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+    <h1>NFX</h1>
+    <p>loading your space...</p>
+</div>
+
+<!-- MAIN APP -->
+<div id="app">
+    <div class="layout">
+
+        <!-- LEFT SIDEBAR -->
+        <aside class="sidebar">
+            <div class="brand">NFX</div>
+
+            <button class="menu-btn active" onclick="openSection('feed', this)">
+                <span class="icon">🏠</span> Feed
+            </button>
+            <button class="menu-btn" onclick="openSection('messages', this)">
+                <span class="icon">💬</span> Messages
+            </button>
+            <button class="menu-btn" onclick="openSection('camera', this)">
+                <span class="icon">📷</span> Camera
+            </button>
+            <button class="menu-btn" onclick="openSection('story', this)">
+                <span class="icon">📚</span> Story
+            </button>
+            <button class="menu-btn" onclick="openSection('videos', this)">
+                <span class="icon">🎬</span> Videos
+            </button>
+
+            <div class="activity-box">
+                <h4>Activity</h4>
+                <div id="activity-list"></div>
+            </div>
+        </aside>
+
+        <!-- CENTER AREA -->
+        <section class="main-area">
+
+            <!-- GLOBAL BACK BUTTON -->
+            <button id="back-btn" class="hidden" onclick="openSection('feed')">
+                <span class="arrow">←</span> Back
+            </button>
+
+            <!-- FEED VIEW -->
+            <div class="view" id="feed-view"></div>
+
+            <!-- PROFILE VIEW -->
+            <div class="view hidden" id="profile-view">
+                <div class="profile-header">
+                    <div class="profile-avatar">
+                        <img src="post1.jpg" alt="dp">
+                    </div>
+                    <div>
+                        <div class="profile-name">mushaab</div>
+                        <div class="stats">
+                            <div>
+                                <b id="stat-posts">0</b>
+                                posts
+                            </div>
+                            <div>
+                                <b>120</b>
+                                followers
+                            </div>
+                            <div>
+                                <b>180</b>
+                                following
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="profile-bio">
+                    Just coding, chilling & building NFX 😎
+                </div>
+
+                <div class="profile-grid" id="profile-grid"></div>
+            </div>
+
+            <!-- STORY VIEW -->
+            <div class="view hidden" id="story-view">
+                <h2 style="margin-bottom:10px;">Stories</h2>
+                <div class="story-box" id="storyBox">
+                    Tap on a future story... Feature under construction 👀
+                </div>
+            </div>
+
+            <!-- MESSAGES VIEW -->
+            <div class="view hidden" id="messages-view">
+                <h2>Messages</h2>
+                <div id="user-list"></div>
+
+                <div id="chat-area">
+                    <div id="messageBox">
+                        <p>Aapko koi miss nahi kar raha hai 😔</p>
+                    </div>
+                    <div id="typing-area">
+                        <input type="text" id="msgInput" placeholder="Type a message...">
+                        <button onclick="sendMessage()">Send</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CAMERA VIEW -->
+            <div class="view hidden" id="camera-view">
+                <h2>Camera</h2>
+                <p style="font-size:12px; color:#9ca3d8; margin-bottom:8px;">
+                    Note: Camera best works on https / localhost.
+                </p>
+                <div class="camera-frame">
+                    <video id="camera-video" autoplay playsinline></video>
+                </div>
+                <div id="camera-controls">
+                    <button class="btn-primary" onclick="startCamera()">Start Camera</button>
+                    <button class="btn-secondary" onclick="stopCamera()">Stop</button>
+                </div>
+            </div>
+
+            <!-- VIDEOS VIEW -->
+            <div class="view hidden" id="videos-view">
+                <h2 style="margin-bottom:10px;">Videos</h2>
+                <div id="videos-list"></div>
+            </div>
+
+        </section>
+
+        <!-- PROFILE BUTTON (BOTTOM RIGHT) -->
+        <button class="profile-btn" id="profile-btn" onclick="openSection('profile')">M</button>
+    </div>
+</div>
+
+<!-- JS -->
+<script>
+   // ---- Dummy posts ----
+const posts = [
+    {
+        username: "mushaab",
+        avatar: "post1.jpg",
+        image: "post1.jpg",
+        caption: "NFX pe pehla post 😎"
+    },
+    {
+        username: "bro_squad",
+        avatar: "post2.jpg",
+        image: "post2.jpg",
+        caption: "School ke legends 🔥"
+    }
+];
+
+const activities = [
+    "ali liked your post",
+    "Hadi started following you",
+    "bro_umair liked your photo",
+    "2 new followers today"
+];
+
+const splash = document.getElementById("splash");
+const app = document.getElementById("app");
+const feedView = document.getElementById("feed-view");
+const profileView = document.getElementById("profile-view");
+const messagesView = document.getElementById("messages-view");
+const backBtn = document.getElementById("back-btn");
+const profileBtn = document.getElementById("profile-btn");
+const profileGrid = document.getElementById("profile-grid");
+const statPosts = document.getElementById("stat-posts");
+const activityList = document.getElementById("activity-list");
+
+function hideAllViews() {
+    feedView.classList.add("hidden");
+    profileView.classList.add("hidden");
+    messagesView.classList.add("hidden");
+
+    const story = document.getElementById("story-view");
+    const camera = document.getElementById("camera-view");
+    const videos = document.getElementById("videos-view");
+
+    story?.classList.add("hidden");
+    camera?.classList.add("hidden");
+    videos?.classList.add("hidden");
+
+    backBtn.classList.add("hidden");
+}
+
+// ---- Splash ke baad app show ----
+setTimeout(() => {
+    app.style.display = "block";
+}, 2600);
+
+// ---- FEED ----
+function loadFeed() {
+    feedView.innerHTML = "";
+    posts.forEach(p => {
+        feedView.innerHTML += `
+            <article class="post">
+                <div class="post-header">
+                    <div class="avatar"><img src="${p.avatar}"></div>
+                    <div class="username">${p.username}</div>
+                </div>
+                <img class="post-img" src="${p.image}">
+                <div class="post-actions">
+                    <span>❤️</span><span>💬</span><span>📤</span>
+                </div>
+                <div class="post-caption"><b>${p.username}</b> ${p.caption}</div>
+            </article>`;
+    });
+}
+
+// ---- PROFILE ----
+function loadProfile() {
+    profileGrid.innerHTML = "";
+    posts.forEach(p => {
+        profileGrid.innerHTML += `
+            <div class="grid-item">
+                <img src="${p.image}" alt="post">
+            </div>
+        `;
+    });
+    statPosts.textContent = posts.length;
+}
+
+// ---- Activity ----
+function loadActivity() {
+    activityList.innerHTML = "";
+    activities.forEach(a => {
+        activityList.innerHTML +=` <div class="activity-item">• ${a}</div>`;
+    });
+}
+
+// ---- Story ----
+function openStory() {
+    hideAllViews();
+    backBtn.classList.remove("hidden");
+    document.getElementById("story-view").classList.remove("hidden");
+}
+
+// ---- Messages ----
+const userMessages = [];
+const users = [
+    { name: "Hadi", online: true, lastSeen: "online" },
+    { name: "Ali", online: false, lastSeen: "5 min ago" },
+    { name: "Umair", online: false, lastSeen: "10 min ago" },
+    { name: "Sameer", online: true, lastSeen: "online" }
+];
+
+function openMessages() {
+    hideAllViews();
+    backBtn.classList.remove("hidden");
+    messagesView.classList.remove("hidden");
+    loadUserList();
+
+    const box = document.getElementById("messageBox");
+    if (!userMessages.length) {
+        box.innerHTML = "<p>Aapko koi miss nahi kar raha 😔</p>";
+    }
+}
+
+function loadUserList() {
+    const list = document.getElementById("user-list");
+    list.innerHTML = "";
+    users.forEach(u => {
+        list.innerHTML += `
+            <div onclick="openChat('${u.name}')" style="padding:10px;background:#111;margin:6px 0;border-radius:6px;cursor:pointer;">
+                <b>${u.name}</b>
+                <span style="font-size:12px;color:#888;"> • ${u.online ? "🟢 online" : u.lastSeen}</span>
+            </div>`;
+    });
+}
+
+function openChat(name) {
+    document.getElementById("messageBox").innerHTML = `<p style="color:#aaa;">Chat with <b>${name}</b></p>`;
+    document.getElementById("typing-area").style.display = "flex";
+}
+
+// ---- Back Button ----
+backBtn.addEventListener("click", () => {
+    hideAllViews();
+    feedView.classList.remove("hidden");
+});
+
+// ---- INIT ----
+loadFeed();
+loadProfile();
+loadActivity();
+loadUserList();
+</script>
+</body>
+</html>
