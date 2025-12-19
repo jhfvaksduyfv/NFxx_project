@@ -3,341 +3,477 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>UltimateFlange – Metallic Marketplace</title>
+<title>UltimateFlange | Global Industrial RFQ Hub</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
 <style>
-:root{
-  --primary:#8fa3ad;        /* steel blue */
-  --secondary:#5f6b73;      /* gunmetal */
-  --accent:#cfd8dc;         /* brushed silver */
-  --dark:#2b2f33;
-  --bg:linear-gradient(180deg,#e6eaee,#cfd8dc);
-  --card:linear-gradient(145deg,#f4f6f8,#c1c9cf);
+:root {
+  --primary: #0f172a;
+  --accent: #3b82f6;
+  --glass: rgba(255, 255, 255, 0.9);
 }
 
-*{margin:0;padding:0;box-sizing:border-box;font-family:Segoe UI,Arial}
-body{background:var(--bg);color:#1e2226}
-
-/* ===== METALLIC ANIMATION ===== */
-.fade-up{animation:fadeUp .8s ease both}
-@keyframes fadeUp{
-  from{opacity:0;transform:translateY(25px)}
-  to{opacity:1;transform:none}
+body {
+  background-color: #f8fafc;
+  font-family: 'Inter', -apple-system, sans-serif;
+  color: #1e293b;
+  scroll-behavior: smooth;
 }
 
-/* ===== HEADER ===== */
-header{
-  position:sticky;top:0;z-index:100;
-  background:linear-gradient(90deg,#f5f7f9,#d0d7dd);
-  border-bottom:1px solid #aaa;
-  box-shadow:0 4px 12px rgba(0,0,0,.15);
-}
-.topbar{display:flex;align-items:center;gap:20px;padding:14px 30px}
-.logo{font-size:26px;font-weight:900;letter-spacing:1px;color:var(--secondary)}
-
-.search{flex:1;display:flex;border-radius:10px;overflow:hidden;background:#fff}
-.search input{flex:1;padding:12px;border:none;outline:none}
-.search button{
-  padding:12px 22px;border:none;
-  background:linear-gradient(135deg,#7f8c8d,#b0bec5);
-  color:#111;font-weight:700;cursor:pointer
+header {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  background: var(--glass);
+  border-bottom: 1px solid rgba(226, 232, 240, 0.8);
 }
 
-.nav a{margin-left:18px;text-decoration:none;font-weight:600;color:#2b2f33}
-
-/* ===== HERO ===== */
-.hero{display:grid;grid-template-columns:260px 1fr;gap:20px;padding:30px}
-.sidebar{
-  background:var(--card);
-  border-radius:14px;
-  padding:16px;
-  box-shadow:inset 0 0 10px rgba(255,255,255,.6),0 6px 14px rgba(0,0,0,.2)
-}
-.sidebar h3{margin-bottom:10px;color:#2b2f33}
-.sidebar li{
-  list-style:none;padding:10px;border-radius:8px;cursor:pointer;
-  background:linear-gradient(145deg,#e0e5e8,#b8c1c7);
-  margin-bottom:6px;font-weight:600
-}
-.sidebar li:hover{filter:brightness(1.1)}
-
-.hero-main{
-  border-radius:18px;padding:40px;color:#111;
-  background:linear-gradient(135deg,#cfd8dc,#eceff1);
-  box-shadow:inset 0 0 20px rgba(255,255,255,.7),0 10px 25px rgba(0,0,0,.25)
-}
-.hero-main h1{font-size:38px;color:#2b2f33}
-.hero-main p{margin:12px 0 20px;color:#444}
-.hero-main button{
-  padding:12px 28px;border:none;border-radius:30px;
-  background:linear-gradient(135deg,#616e77,#aeb8bf);
-  color:#fff;font-weight:700;cursor:pointer
+.hero-gradient {
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
 }
 
-/* ===== PRODUCTS ===== */
-.section{padding:40px 30px}
-.section h2{margin-bottom:20px;color:#2b2f33}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
-.card{
-  background:var(--card);
-  border-radius:16px;overflow:hidden;
-  box-shadow:inset 0 0 8px rgba(255,255,255,.7),0 8px 18px rgba(0,0,0,.25);
-  transition:.3s
-}
-.card:hover{transform:translateY(-6px) scale(1.02)}
-.card img{width:100%;height:160px;object-fit:cover;filter:grayscale(20%)}
-.card h4{padding:10px;color:#2b2f33}
-.card button{
-  width:100%;padding:12px;border:none;
-  background:linear-gradient(135deg,#6d7c86,#b0bec5);
-  color:#fff;font-weight:700;cursor:pointer
+.product-card {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 1px solid #e2e8f0;
 }
 
-/* ===== RFQ ===== */
-.rfq{
-  margin:30px;background:var(--card);
-  padding:25px;border-radius:16px;
-  box-shadow:inset 0 0 10px rgba(255,255,255,.6),0 8px 18px rgba(0,0,0,.25)
-}
-.rfq input,.rfq textarea{
-  width:100%;padding:12px;margin:8px 0;
-  border-radius:8px;border:1px solid #999
-}
-.rfq button{
-  padding:12px 26px;border:none;border-radius:30px;
-  background:linear-gradient(135deg,#5f6b73,#9eaab2);
-  color:#fff;font-weight:800
+.product-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1);
+  border-color: var(--accent);
 }
 
-/* ===== FOOTER ===== */
-footer{
-  background:linear-gradient(90deg,#2b2f33,#42484d);
-  color:#dfe5ea;text-align:center;padding:30px;margin-top:40px
+#toast {
+  transition: all 0.4s ease;
+  transform: translateY(100px);
+  opacity: 0;
 }
 
-/* ===== MODAL ===== */
-#modal,#loginModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);align-items:center;justify-content:center}
-.modal-box{
-  background:var(--card);padding:20px;border-radius:16px;width:90%;max-width:380px;
-  box-shadow:0 10px 30px rgba(0,0,0,.4)
+#toast.show {
+  transform: translateY(0);
+  opacity: 1;
 }
-.modal-box input,.modal-box textarea{width:100%;padding:10px;margin:6px 0}
 
-@media(max-width:900px){.hero{grid-template-columns:1fr}}
+.suggestion-bubble {
+    transition: all 0.3s ease;
+    border: 1px solid #e2e8f0;
+    white-space: nowrap;
+}
+
+.suggestion-bubble:hover {
+    background-color: var(--accent);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2);
+}
+
+.value-card {
+    background: white;
+    padding: 2rem;
+    border-radius: 1.5rem;
+    border: 1px solid #f1f5f9;
+    transition: all 0.3s ease;
+}
+
+.value-card:hover {
+    border-color: var(--accent);
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+}
 </style>
 </head>
 
-<body>
-<header class="fade-up">
-<div class="topbar">
-  <div class="logo">UltimateFlange</div>
-  <div class="search">
-    <input id="searchInput" placeholder="Search products">
-    <button onclick="searchProduct()">Search</button>
-  </div>
-  <div class="nav">
-    <a onclick="openLogin()">Sign In</a>
-    <a onclick="guest()">Guest</a>
-  </div>
+<body class="overflow-x-hidden">
+
+<!-- Access Choice Modal -->
+<div id="authModal" class="fixed inset-0 z-[200] hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-[2.5rem] w-full max-w-md shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-300">
+        <div class="p-8 text-center border-b border-slate-50">
+            <div class="w-16 h-16 bg-blue-100 text-blue-600 rounded-2xl flex items-center justify-center text-2xl mx-auto mb-4">
+                <i class="fa-solid fa-user-shield"></i>
+            </div>
+            <h2 class="text-2xl font-black text-slate-900">Access Portal</h2>
+            <p class="text-slate-500 text-sm">Sign in to request technical quotations</p>
+        </div>
+        <div class="p-8 space-y-4">
+            <input id="userNameInput" type="text" placeholder="Enter Name or Company" 
+                class="w-full bg-slate-50 border border-slate-200 rounded-xl py-4 px-5 outline-none focus:ring-2 focus:ring-blue-500 font-medium">
+            
+            <button onclick="login('member')" class="w-full py-4 bg-slate-900 text-white rounded-xl font-bold hover:bg-slate-800 transition-all">
+                Sign In as Member
+            </button>
+            <button onclick="login('visitor')" class="w-full py-4 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-700 transition-all">
+                Continue as Visitor
+            </button>
+        </div>
+    </div>
 </div>
+
+<!-- Notification Toast -->
+<div id="toast" class="fixed bottom-8 right-8 z-[1000] px-6 py-4 rounded-xl shadow-2xl flex items-center gap-3 text-white font-medium">
+    <i id="toastIcon" class="fa-solid"></i>
+    <span id="toastMsg"></span>
+</div>
+
+<!-- Navigation -->
+<header class="sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 h-20 flex items-center justify-between gap-8">
+        <div class="flex items-center gap-2 cursor-pointer" onclick="resetView()">
+            <div class="w-10 h-10 bg-slate-900 rounded-lg flex items-center justify-center text-white">
+                <i class="fa-solid fa-gears"></i>
+            </div>
+            <span class="text-2xl font-black tracking-tight text-slate-900">Ultimate<span class="text-blue-600">Flange</span></span>
+        </div>
+
+        <div class="flex-1 max-w-xl hidden md:flex">
+            <div class="relative w-full">
+                <input id="searchInput" type="text" placeholder="Search catalog for components..." 
+                    class="w-full bg-slate-100 border-none rounded-xl py-3 pl-12 pr-4 focus:ring-2 focus:ring-blue-500 outline-none">
+                <i class="fa-solid fa-search absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+            </div>
+        </div>
+
+        <div id="headerActions" class="flex items-center gap-4">
+            <button onclick="showAuthModal()" class="bg-blue-600 text-white px-6 py-2.5 rounded-xl font-bold shadow-lg hover:bg-blue-700 transition-all">
+                Get Started
+            </button>
+        </div>
+    </div>
 </header>
 
-<section class="hero fade-up">
-<aside class="sidebar">
-  <h3>Flange Types</h3>
-  <li onclick="filter('weldneck')">Weld Neck Flange</li>
-  <li onclick="filter('slipon')">Slip-On Flange</li>
-  <li onclick="filter('lapjoint')">Lap Joint Flange</li>
-  <li onclick="filter('blind')">Blind Flange</li>
-  <li onclick="filter('socket')">Socket Weld Flange</li>
-  <li onclick="filter('threaded')">Threaded Flange</li>
+<main>
+    <!-- Hero Section -->
+    <section class="hero-gradient py-24 px-4">
+        <div class="max-w-7xl mx-auto text-center text-white">
+            <h1 class="text-5xl lg:text-7xl font-black mb-6 tracking-tight">The Precision Flange <br><span class="text-blue-500">Marketplace</span></h1>
+            <p class="text-slate-400 text-lg max-w-2xl mx-auto mb-10 leading-relaxed">Connect with high-capacity fabrication workshops. Streamlined Request for Quotation (RFQ) system for critical pipeline infrastructure.</p>
+            <div class="flex justify-center gap-4">
+                <button onclick="scrollToProducts()" class="bg-blue-600 px-10 py-4 rounded-xl font-bold hover:scale-105 transition-transform">Browse Components</button>
+                <button onclick="document.getElementById('commitment').scrollIntoView()" class="bg-white/10 border border-white/20 backdrop-blur px-10 py-4 rounded-xl font-bold">Why Choose Us</button>
+            </div>
+        </div>
+    </section>
 
-  <h3 style="margin-top:16px">Sizes (NPS)</h3>
-  <li>1/2" – 2" N</li>
-  <li>3" – 6" N</li>
-  <li>8" – 12" N</li>
-  <li>14" – 24" N</li>
-  <li>26" – 48" N</li>
-  <li>50" – 72" N</li>
+    <!-- Core Commitments / Website Details -->
+    <section id="commitment" class="max-w-7xl mx-auto py-24 px-4">
+        <div class="text-center mb-16">
+            <h2 class="text-3xl md:text-4xl font-black text-slate-900 mb-4">Why UltimateFlange?</h2>
+            <div class="w-20 h-1.5 bg-blue-600 mx-auto rounded-full"></div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="value-card">
+                <div class="w-14 h-14 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center text-2xl mb-6">
+                    <i class="fa-solid fa-medal"></i>
+                </div>
+                <h4 class="text-xl font-black text-slate-900 mb-3">Top-Tier Workshops</h4>
+                <p class="text-slate-500 text-sm leading-relaxed">We only partner with ISO-certified workshops that pass our rigorous 50-point quality fabrication assessment.</p>
+            </div>
+            <div class="value-card">
+                <div class="w-14 h-14 bg-green-50 text-green-600 rounded-2xl flex items-center justify-center text-2xl mb-6">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                </div>
+                <h4 class="text-xl font-black text-slate-900 mb-3">On-Time Delivery</h4>
+                <p class="text-slate-500 text-sm leading-relaxed">Our smart logistics tracking ensures that 98% of all quotations result in projects delivered within the agreed timeline.</p>
+            </div>
+            <div class="value-card">
+                <div class="w-14 h-14 bg-purple-50 text-purple-600 rounded-2xl flex items-center justify-center text-2xl mb-6">
+                    <i class="fa-solid fa-microscope"></i>
+                </div>
+                <h4 class="text-xl font-black text-slate-900 mb-3">Precision Engineered</h4>
+                <p class="text-slate-500 text-sm leading-relaxed">Advanced CAD-driven fabrication ensures every flange meets exact ASME and international standard tolerances.</p>
+            </div>
+        </div>
+    </section>
 
-  <h3 style="margin-top:16px">Material Types</h3>
-  <li>Carbon Steel</li>
-  <li>ASTM A105</li>
-  <li>IS 2062</li>
-  <li>GI (Galvanized Iron)</li>
-  <li>Stainless Steel 304</li>
-  <li>Stainless Steel 316</li>
-</aside>
+    <!-- Catalog Section -->
+    <section class="bg-slate-50 py-24 px-4" id="productSection">
+        <div class="max-w-7xl mx-auto">
+            <div class="mb-12">
+                <h2 class="text-3xl font-black text-slate-900 mb-2">Technical Catalog</h2>
+                <p class="text-slate-500 mb-8 font-medium">Verified components available for immediate RFQ</p>
+                
+                <div class="flex flex-wrap items-center gap-3">
+                    <button onclick="applySuggestion('Weld Neck')" class="suggestion-bubble px-6 py-3 bg-white rounded-full text-sm font-bold text-slate-700 shadow-sm">Weld Neck</button>
+                    <button onclick="applySuggestion('Slip-On')" class="suggestion-bubble px-6 py-3 bg-white rounded-full text-sm font-bold text-slate-700 shadow-sm">Slip-On</button>
+                    <button onclick="applySuggestion('Blind')" class="suggestion-bubble px-6 py-3 bg-white rounded-full text-sm font-bold text-slate-700 shadow-sm">Blind Flange</button>
+                </div>
+            </div>
 
-<div class="hero-main">
-  <h1>Metallic B2B Trade Hub</h1>
-  <p>Precision • Strength • Global Supply</p>
-  <button>Get Started</button>
-</div>
-</section>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="products">
+                <!-- Weld Neck -->
+                <div class="product-card bg-white rounded-3xl overflow-hidden cursor-pointer" onclick="openProduct(0)">
+                    <div class="h-56 bg-slate-100 overflow-hidden">
+                        <img src="https://hardhatengineer.com/wp-content/uploads/2018/01/orifice-flange.png" class="w-full h-full object-cover">
+                    </div>
+                    <div class="p-8">
+                        <h3 class="text-xl font-black text-slate-900 mb-2">Weld Neck Flange</h3>
+                        <p class="text-slate-500 text-sm mb-6">Optimized for high-pressure & temperature fluctuations.</p>
+                        <span class="text-blue-600 font-bold text-[10px] uppercase bg-blue-50 px-3 py-1.5 rounded-lg">RFQ Available</span>
+                    </div>
+                </div>
 
-<section class="section fade-up">
-<h2>Top Deals</h2>
-<div class="grid" id="products">
+                <!-- Slip-On -->
+                <div class="product-card bg-white rounded-3xl overflow-hidden cursor-pointer" onclick="openProduct(1)">
+                    <div class="h-56 bg-slate-100 overflow-hidden">
+                        <img src="https://themetalsfactory.com/wp-content/uploads/2018/11/Stainless-Steel-Slip-on-Flanges-Manufacturers-Suppliers-Exporters.jpg" class="w-full h-full object-cover">
+                    </div>
+                    <div class="p-8">
+                        <h3 class="text-xl font-black text-slate-900 mb-2">Slip-On Flange</h3>
+                        <p class="text-slate-500 text-sm mb-6">Ideal for low-pressure applications and space constraints.</p>
+                        <span class="text-blue-600 font-bold text-[10px] uppercase bg-blue-50 px-3 py-1.5 rounded-lg">RFQ Available</span>
+                    </div>
+                </div>
 
-  <div class="card" data-cat="weldneck">
-    <img src="https://images.unsplash.com/photo-1581093588401-22d4b0b3a3d1">
-    <h4>Weld Neck Flange</h4>
-    <p style="padding:0 10px;font-size:14px;line-height:1.5">
-      A weld neck flange (also known as a high‑hub or tapered hub flange) is designed for high‑pressure and high‑temperature applications. It is manufactured from a forged circular fitting with a long tapered hub and is butt‑welded to the pipe. This design allows stresses to be transferred evenly from the flange to the pipe, making it ideal for hostile environments and critical services. Weld neck flanges have been successfully used in systems with pressures up to 5,000 PSI.<br><br>
-      <b>Sizes:</b> 1/2" – 72" N<br>
-      <b>Materials:</b> Carbon Steel, ASTM A105, IS 2062
-    </p>
-    <button onclick="openModal('Weld Neck Flange')">Contact Supplier</button>
-  </div>
+                <!-- Blind -->
+                <div class="product-card bg-white rounded-3xl overflow-hidden cursor-pointer" onclick="openProduct(2)">
+                    <div class="h-56 bg-slate-100 overflow-hidden">
+                        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRtIdpVA1f4EovRdzQ7U6uA-5iHp0ZI2x0vJA&s" class="w-full h-full object-cover">
+                    </div>
+                    <div class="p-8">
+                        <h3 class="text-xl font-black text-slate-900 mb-2">Blind Flange</h3>
+                        <p class="text-slate-500 text-sm mb-6">Standard isolation solution for system maintenance.</p>
+                        <span class="text-blue-600 font-bold text-[10px] uppercase bg-blue-50 px-3 py-1.5 rounded-lg">RFQ Available</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
 
-  <div class="card" data-cat="slipon">
-    <img src="https://images.unsplash.com/photo-1616628182509-8b0d6f2fa14a">
-    <h4>Slip‑On Flange</h4>
-    <p style="padding:0 10px;font-size:14px;line-height:1.5">
-      A slip‑on flange slides over the pipe and is secured with fillet welds on both the inside and outside. It allows easy alignment during installation and provides a strong, leak‑proof seal for low‑to‑medium pressure piping systems such as water, oil, and gas lines. Slip‑on flanges are economical, simple to install, and available in a wide range of sizes and pressure ratings.<br><br>
-      <b>Sizes:</b> 1/2" – 72" N<br>
-      <b>Materials:</b> Carbon Steel, ASTM A105, GI
-    </p>
-    <button onclick="openModal('Slip‑On Flange')">Contact Supplier</button>
-  </div>
+    <!-- Expanded Knowledge Hub -->
+    <section class="bg-slate-900 py-24 px-4 text-white">
+        <div class="max-w-7xl mx-auto">
+            <h2 class="text-3xl font-black mb-16 text-center">Industrial Knowledge Hub</h2>
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div class="p-6 border border-slate-800 rounded-3xl">
+                    <h4 class="text-blue-400 font-bold mb-3">Pressure Ratings</h4>
+                    <p class="text-slate-400 text-xs leading-relaxed">Ratings range from Class 150 to 2500. Choosing the correct rating ensures safety under specific PSI/Bar conditions.</p>
+                </div>
+                <div class="p-6 border border-slate-800 rounded-3xl">
+                    <h4 class="text-blue-400 font-bold mb-3">Face Types</h4>
+                    <p class="text-slate-400 text-xs leading-relaxed">Common faces include Flat Face (FF), Raised Face (RF), and Ring Type Joint (RTJ) for heavy duty sealing.</p>
+                </div>
+                <div class="p-6 border border-slate-800 rounded-3xl">
+                    <h4 class="text-blue-400 font-bold mb-3">Forging Standards</h4>
+                    <p class="text-slate-400 text-xs leading-relaxed">Forged flanges provide better grain structure and durability compared to cast or plate-cut alternatives.</p>
+                </div>
+                <div class="p-6 border border-slate-800 rounded-3xl">
+                    <h4 class="text-blue-400 font-bold mb-3">Coating & Protection</h4>
+                    <p class="text-slate-400 text-xs leading-relaxed">Anti-rust oil, yellow paint, or galvanization (hot-dip) are standard for preventing oxidative corrosion.</p>
+                </div>
+            </div>
+            
+            <!-- More Details "Know About More" -->
+            <div class="mt-16 bg-slate-800/50 p-10 rounded-[2.5rem] border border-slate-800">
+                <h3 class="text-2xl font-black mb-6">Detailed Technical Insights</h3>
+                <div class="grid md:grid-cols-2 gap-8 text-sm">
+                    <div>
+                        <h5 class="font-bold text-white mb-2">Why Weld Neck over Slip-On?</h5>
+                        <p class="text-slate-400 mb-4">Weld neck flanges have a long tapered hub and are used for high pressure, sub-zero or elevated temperatures. They are butt-welded to the pipe, providing an exceptionally strong joint resistant to shock.</p>
+                        <h5 class="font-bold text-white mb-2">Materials & Metallurgy</h5>
+                        <p class="text-slate-400">Carbon Steel (ASTM A105) is the industry standard for general high-temperature service. For acidic environments, Stainless Steel (304L/316L) is essential to prevent pitting and corrosion.</p>
+                    </div>
+                    <div>
+                        <h5 class="font-bold text-white mb-2">Tolerance & Compliance</h5>
+                        <p class="text-slate-400 mb-4">UltimateFlange verifies that all workshop outputs comply with ASME B16.5, DIN, or JIS standards. Dimensional accuracy is checked for bolt-hole alignment and face finish smoothness (measured in AARH).</p>
+                        <h5 class="font-bold text-white mb-2">Global Logistics</h5>
+                        <p class="text-slate-400">Our platform manages international shipping certifications (Origin certificates, Mill Test Reports) ensuring seamless border clearance for bulk orders.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
 
-  <div class="card" data-cat="lapjoint">
-    <img src="https://images.unsplash.com/photo-1609750398216-1c2ef3c8d1d6">
-    <h4>Lap Joint Flange</h4>
-    <p style="padding:0 10px;font-size:14px;line-height:1.5">
-      A lap joint flange consists of two components: a stub end welded to the pipe and a loose backing flange that rotates freely. This design allows easy bolt alignment and frequent dismantling, making it ideal for systems requiring regular maintenance. Lap joint flanges are cost‑effective for expensive alloys and are commonly used in low‑to‑moderate pressure applications.<br><br>
-      <b>Sizes:</b> 1/2" – 72" N<br>
-      <b>Materials:</b> Carbon Steel, SS 304, SS 316
-    </p>
-    <button onclick="openModal('Lap Joint Flange')">Contact Supplier</button>
-  </div>
+    <!-- Verified Partners Section (Bottom) -->
+    <section class="py-24 px-4 bg-white">
+        <div class="max-w-7xl mx-auto">
+            <h2 class="text-3xl font-black text-center mb-16 text-slate-900">Our Platinum Workshops</h2>
+            <div class="flex justify-center">
+                <div class="max-w-3xl w-full bg-slate-50 p-10 rounded-[3rem] border border-slate-200 flex flex-col md:flex-row items-center gap-10">
+                    <div class="w-32 h-32 bg-slate-900 rounded-full flex-shrink-0 flex items-center justify-center text-white text-4xl font-black">
+                        SS
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-3 mb-2">
+                            <h3 class="text-2xl font-black text-slate-900">S.S. Enterprise</h3>
+                            <span class="bg-blue-600 text-white text-[10px] px-2 py-1 rounded-full font-bold">VETTED</span>
+                        </div>
+                        <p class="text-slate-500 mb-6 leading-relaxed italic">
+                            A premier workshop specializing in the precision fabrication of heavy-duty industrial flanges. With a focus on S.S. (Stainless Steel) and Carbon alloys, they provide high-volume production for oil & gas, pharmaceutical, and chemical sectors.
+                        </p>
+                        <div class="flex flex-wrap gap-3">
+                            <span class="px-4 py-2 bg-white rounded-xl text-xs font-bold border border-slate-200">ISO 9001:2015</span>
+                            <span class="px-4 py-2 bg-white rounded-xl text-xs font-bold border border-slate-200">ASME Certified</span>
+                            <span class="px-4 py-2 bg-white rounded-xl text-xs font-bold border border-slate-200">Rapid Prototyping</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
 
-  <div class="card" data-cat="blind">
-    <img src="https://images.unsplash.com/photo-1602526216034-bb2fa7c79c62">
-    <h4>Blind Flange</h4>
-    <p style="padding:0 10px;font-size:14px;line-height:1.5">
-      A blind flange, also known as a closure plate flange, is used to terminate the end of a piping system. It has no bore, preventing flow through the pipe, and is commonly used for isolation, inspection, and future expansion of pipelines, valves, and pressure vessels. Blind flanges are suitable for high‑pressure applications and provide a secure sealing solution.<br><br>
-      <b>Sizes:</b> 1/2" – 72" N<br>
-      <b>Materials:</b> Carbon Steel, ASTM A105, IS 2062
-    </p>
-    <button onclick="openModal('Blind Flange')">Contact Supplier</button>
-  </div>
+<!-- RFQ Modal -->
+<div id="rfqModal" class="fixed inset-0 z-[110] hidden bg-slate-900/80 backdrop-blur-md items-center justify-center p-4">
+    <div class="bg-white rounded-[2.5rem] w-full max-w-6xl shadow-2xl relative overflow-hidden flex flex-col md:flex-row max-h-[95vh] animate-in slide-in-from-bottom-8 duration-500">
+        
+        <!-- Left: Details -->
+        <div class="w-full md:w-1/2 bg-slate-50 p-8 md:p-12 overflow-y-auto">
+            <button onclick="closeModal()" class="md:hidden absolute top-4 right-4 text-slate-400"><i class="fa-solid fa-xmark text-xl"></i></button>
+            <img id="modalImg" src="" class="w-full h-72 object-cover rounded-3xl mb-8 shadow-xl">
+            <h3 id="modalTitle" class="text-3xl font-black text-slate-900 mb-4">Product Name</h3>
+            <p id="modalDesc" class="text-slate-500 mb-8 leading-relaxed">Detailed technical description.</p>
+            
+            <div class="grid grid-cols-2 gap-4">
+                <div class="p-4 bg-white rounded-2xl border border-slate-100">
+                    <span class="text-[10px] font-black uppercase text-slate-400 block mb-1">Standard</span>
+                    <span class="font-bold text-slate-900">ASME B16.5</span>
+                </div>
+                <div class="p-4 bg-white rounded-2xl border border-slate-100">
+                    <span class="text-[10px] font-black uppercase text-slate-400 block mb-1">Workshop</span>
+                    <span class="font-bold text-blue-600">S.S. Enterprise</span>
+                </div>
+            </div>
+        </div>
 
-  <div class="card" data-cat="socket">
-    <img src="https://images.unsplash.com/photo-1584270354949-1f2a3b2c5d1e">
-    <h4>Socket Weld Flange</h4>
-    <p style="padding:0 10px;font-size:14px;line-height:1.5">
-      Socket weld flanges are used to connect small‑diameter, high‑pressure pipelines. The pipe is inserted into the flange socket and secured with a fillet weld, providing excellent strength and leak resistance. These flanges allow easy access for inspection, cleaning, and modification, and are commonly used in steam, hydraulic, and chemical services.<br><br>
-      <b>Sizes:</b> 1/2" – 4" N<br>
-      <b>Materials:</b> Carbon Steel, ASTM A105
-    </p>
-    <button onclick="openModal('Socket Weld Flange')">Contact Supplier</button>
-  </div>
+        <!-- Right: Form -->
+        <div class="w-full md:w-1/2 p-8 md:p-12 overflow-y-auto relative border-l border-slate-100">
+            <button onclick="closeModal()" class="hidden md:block absolute top-8 right-8 text-slate-400 hover:text-slate-900"><i class="fa-solid fa-xmark text-2xl"></i></button>
+            
+            <h4 class="text-2xl font-black text-slate-900 mb-8">Request for Quotation</h4>
+            
+            <div class="space-y-6">
+                <div>
+                    <label class="text-xs font-black uppercase text-slate-400 mb-2 block">Allocated Supplier</label>
+                    <div class="p-4 bg-blue-50 border-2 border-blue-500 rounded-2xl flex items-center justify-between">
+                        <div class="flex items-center gap-4">
+                            <div class="w-10 h-10 bg-slate-900 rounded-full flex items-center justify-center text-white text-xs font-bold">SS</div>
+                            <span class="font-bold text-slate-900">S.S. Enterprise Workshop</span>
+                        </div>
+                        <i class="fa-solid fa-check-circle text-blue-600"></i>
+                    </div>
+                </div>
 
-  <div class="card" data-cat="threaded">
-    <img src="https://images.unsplash.com/photo-1601597111441-2d1b9e3a5a7f">
-    <h4>Threaded Flange</h4>
-    <p style="padding:0 10px;font-size:14px;line-height:1.5">
-      A threaded flange connects to a pipe using tapered threads, eliminating the need for welding. It is especially useful in explosive or highly flammable environments where welding is not feasible. For additional sealing, a seal weld may be applied. Threaded flanges are generally used for small‑diameter, low‑pressure piping systems.<br><br>
-      <b>Sizes:</b> 1/2" – 4" N<br>
-      <b>Materials:</b> Carbon Steel, GI
-    </p>
-    <button onclick="openModal('Threaded Flange')">Contact Supplier</button>
-  </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="text-xs font-black uppercase text-slate-400 mb-2 block">Quantity (Units)</label>
+                        <input type="number" id="qty" value="10" class="w-full p-4 bg-slate-50 rounded-xl outline-none ring-1 ring-slate-200 focus:ring-2 focus:ring-blue-500 font-bold">
+                    </div>
+                    <div>
+                        <label class="text-xs font-black uppercase text-slate-400 mb-2 block">Grade Selection</label>
+                        <select class="w-full p-4 bg-slate-50 rounded-xl outline-none ring-1 ring-slate-200 font-bold">
+                            <option>Carbon Steel A105</option>
+                            <option>Stainless Steel 304L</option>
+                            <option>Stainless Steel 316L</option>
+                        </select>
+                    </div>
+                </div>
 
-</div>
-</section>
+                <div>
+                    <label class="text-xs font-black uppercase text-slate-400 mb-2 block">Technical Notes</label>
+                    <textarea placeholder="Specify pressure class, face finish, or custom dimensions..." class="w-full p-4 bg-slate-50 rounded-xl outline-none ring-1 ring-slate-200 h-28 focus:ring-2 focus:ring-blue-500"></textarea>
+                </div>
 
-<section class="rfq fade-up">
-<h2>Request For Quotation</h2>
-<input placeholder="Product name">
-<textarea placeholder="Quantity & details"></textarea>
-<button>Submit RFQ</button>
-</section>
-
-<footer>© 2025 UltimateFlange • Metallic B2B Marketplace</footer>
-
-<!-- LOGIN MODAL -->
-<div id="loginModal" onclick="closeLogin(event)">
-  <div class="modal-box">
-    <h3>Login</h3>
-    <input id="loginEmail" placeholder="Email">
-    <input id="loginPass" type="password" placeholder="Password">
-    <button onclick="doLogin()" style="margin-top:10px;width:100%">Login</button>
-  </div>
-</div>
-
-<!-- CONTACT MODAL -->
-<div id="modal" onclick="closeModal(event)">
-<div class="modal-box">
-<h3 id="modalTitle"></h3>
-<input placeholder="Your Name">
-<input placeholder="Email">
-<textarea placeholder="Requirement"></textarea>
-<button onclick="sendInquiry()" style="margin-top:10px;width:100%">Send</button>
-</div>
+                <button onclick="sendRFQ()" class="w-full py-5 bg-blue-600 text-white rounded-2xl font-black text-lg shadow-xl shadow-blue-200 hover:bg-blue-700 transition-all">
+                    SEND QUOTATION REQUEST
+                </button>
+            </div>
+        </div>
+    </div>
 </div>
 
 <script>
-let logged=false;
-const supplierHTML = `
-  <div class="card" style="grid-column:1/-1">
-    <h4 style="padding:10px">Supplier: Eternal Engineers</h4>
-    <p style="padding:0 10px 10px;font-size:14px;line-height:1.5">
-      <b>Company:</b> Eternal Engineers<br>
-      <b>Specialization:</b> Industrial Flanges (Weld Neck, Slip-On, Blind, Lap Joint, Socket Weld, Threaded)<br>
-      <b>Materials:</b> Carbon Steel, ASTM A105, IS 2062, Stainless Steel<br>
-      <b>Website:</b> <a href="https://eternalengineers.com/" target="_blank">https://eternalengineers.com/</a>
-    </p>
-    <button onclick="openModal('Eternal Engineers – Flange Supplier')">Contact Supplier</button>
-  </div>`;
+let authData = { name: null, mode: null };
 
-function openLogin(){document.getElementById('loginModal').style.display='flex'}
-function doLogin(){
-  const email=document.getElementById('loginEmail').value;
-  const pass=document.getElementById('loginPass').value;
-  if(email && pass){logged=true;alert('Login successful');document.getElementById('loginModal').style.display='none'}
-  else{alert('Enter email and password')}
+const products = [
+    { name: "Weld Neck Flange", desc: "Forged high-pressure tapered hub design for severe service conditions in heavy industry pipelines.", img: "https://hardhatengineer.com/wp-content/uploads/2018/01/orifice-flange.png" },
+    { name: "Slip-On Flange", desc: "Easily aligned and welded sliding-fit flange, best for low-to-medium pressure non-critical lines.", img: "https://themetalsfactory.com/wp-content/uploads/2018/11/Stainless-Steel-Slip-on-Flanges-Manufacturers-Suppliers-Exporters.jpg" },
+    { name: "Blind Flange", desc: "Solid forged isolation disk used for blanking off pipeline ends during maintenance and pressure tests.", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRtIdpVA1f4EovRdzQ7U6uA-5iHp0ZI2x0vJA&s" }
+];
+
+function showToast(msg, type = 'success') {
+    const toast = document.getElementById('toast');
+    document.getElementById('toastMsg').innerText = msg;
+    toast.style.backgroundColor = type === 'error' ? '#ef4444' : '#10b981';
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 3000);
 }
-function closeLogin(e){if(e.target.id==='loginModal')e.target.style.display='none'}
-function login(){logged=true;alert("Signed in")}
-function guest(){logged=true;alert("Guest mode enabled")}
 
-function searchProduct(){
-  if(!logged){alert("Login or Guest first");return}
-  let val = searchInput.value.toLowerCase().trim();
-  let found = false;
-  document.querySelectorAll('.card').forEach(c=>{
-    if(c.innerText.toLowerCase().includes(val) && val!==""){
-      c.style.display="block";
-      found = true;
-    }else{
-      c.style.display="none";
+function showAuthModal() {
+    document.getElementById('authModal').style.display = 'flex';
+}
+
+function login(mode) {
+    const nameInput = document.getElementById('userNameInput').value.trim();
+    if (mode === 'member' && !nameInput) {
+        showToast("Company name is required for member sign-in", 'error');
+        return;
     }
-  });
 
-  const grid = document.getElementById('products');
-  document.getElementById('supplierResult')?.remove();
-
-  if(found){
-    const div = document.createElement('div');
-    div.id = 'supplierResult';
-    div.innerHTML = supplierHTML;
-    grid.appendChild(div);
-  }else{
-    alert("Product not available");
-  }
+    authData.mode = mode;
+    authData.name = mode === 'visitor' ? "Guest Viewer" : nameInput;
+    
+    document.getElementById('authModal').style.display = 'none';
+    document.getElementById('headerActions').innerHTML = `
+        <div class="flex items-center gap-3 bg-white border border-slate-200 px-4 py-2 rounded-xl shadow-sm">
+            <div class="w-8 h-8 bg-slate-900 rounded-lg flex items-center justify-center text-white text-xs">
+                <i class="fa-solid ${mode === 'visitor' ? 'fa-user-secret' : 'fa-user-check'}"></i>
+            </div>
+            <div class="text-left">
+                <p class="text-[9px] font-black text-slate-400 uppercase leading-none mb-1">${mode}</p>
+                <p class="text-xs font-black text-slate-900 leading-none">${authData.name}</p>
+            </div>
+            <button onclick="location.reload()" class="ml-2 text-slate-300 hover:text-red-500 transition-colors"><i class="fa-solid fa-power-off"></i></button>
+        </div>
+    `;
+    showToast(`Access granted as ${authData.name}`);
 }
 
-function filter(cat){
-  document.querySelectorAll('.card').forEach(c=>{
-    c.style.display=c.dataset.cat===cat?"block":"none";
-  })
+function openProduct(idx) {
+    if (!authData.name) {
+        showAuthModal();
+        return;
+    }
+    const p = products[idx];
+    document.getElementById('modalImg').src = p.img;
+    document.getElementById('modalTitle').innerText = p.name;
+    document.getElementById('modalDesc').innerText = p.desc;
+    document.getElementById('rfqModal').style.display = 'flex';
 }
-function openModal(p){modal.style.display="flex";modalTitle.innerText=p}
-function closeModal(e){if(e.target.id==="modal") modal.style.display="none"}
-function sendInquiry(){alert("Inquiry sent successfully");modal.style.display="none"}
+
+function closeModal() {
+    document.getElementById('rfqModal').style.display = 'none';
+}
+
+function sendRFQ() {
+    const qty = document.getElementById('qty').value;
+    showToast(`Quotation request for ${qty} units sent to S.S. Enterprise!`, 'success');
+    closeModal();
+}
+
+function applySuggestion(term) {
+    document.getElementById('searchInput').value = term;
+    search();
+}
+
+function search() {
+    const q = document.getElementById('searchInput').value.toLowerCase();
+    document.querySelectorAll('.product-card').forEach(card => {
+        const matches = card.innerText.toLowerCase().includes(q);
+        card.style.display = matches ? 'block' : 'none';
+    });
+}
+
+document.getElementById('searchInput').addEventListener('input', search);
+
+function scrollToProducts() {
+    document.getElementById('productSection').scrollIntoView({ behavior: 'smooth' });
+}
+
+function resetView() {
+    document.getElementById('searchInput').value = '';
+    search();
+}
 </script>
+
 </body>
 </html>
